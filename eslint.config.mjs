@@ -29,9 +29,12 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".vercel/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Prebuilt vendor scripts imported from the landing-page repository.
+    "public/mirror/**",
   ]),
 ]);
 

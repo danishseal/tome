@@ -5,15 +5,12 @@
  * view as it scrolls into the thread.
  */
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
 import {
   createContext,
   useContext,
   useEffect,
-  useId,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import SNAPSHOT from "@/app/data/market-snapshot.json";
 import { AngleDown, Bell, Eye, Messages } from "@/app/components/icons";
 import * as Kit from "@/app/components/graph/kit";
@@ -25,7 +22,6 @@ import { Tag } from "@/app/components/ui/tag";
 import {
   OptionsFlowCard,
   RangeTabs,
-  StockCard,
   TopTradersCard,
 } from "@/app/components/widgets/widgets";
 
@@ -274,11 +270,12 @@ const STOCK_STATS = [
   { label: "Symbol", value: STOCK.symbol },
 ];
 
+/** Chart height that scales with the viewport but stays readable in the thread. */
 function useChartHeight() {
-  const [h, setH] = useState(360);
+  const [h, setH] = useState(300);
   useEffect(() => {
     const update = () =>
-      setH(Math.max(220, Math.min(window.innerHeight * 0.42, 520)));
+      setH(Math.max(200, Math.min(window.innerHeight * 0.36, 380)));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
@@ -286,170 +283,96 @@ function useChartHeight() {
   return h;
 }
 
-/** Full-page view: big chart for the selected range, thumbnails for the rest. */
-function StockExpanded({ layoutId, onClose }) {
+/**
+ * Full-size stock chart rendered inline in the thread: big chart for the
+ * selected range, stats, and thumbnails for every other range.
+ */
+export function StockChartCard() {
   const [range, setRange] = useState("1D");
   const height = useChartHeight();
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
-  return createPortal(
-    <div className="fixed inset-0 z-modal flex items-stretch justify-center p-3 md:p-8">
-      <motion.button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
-      />
-      <motion.div
-        layoutId={layoutId}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${STOCK.symbol} charts`}
-        transition={{ layout: { duration: 0.55, ease: EASE } }}
-        className="relative flex w-full max-w-[1200px] flex-col overflow-hidden rounded-2xl bg-surface-secondary ring-[2.5px] ring-border-secondary"
-      >
-        <div className="scroll-fade flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 md:p-8">
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.4, delay: 0.25, ease: EASE }}
-            className="flex flex-col gap-5"
-          >
-            <div className="flex items-center gap-3">
-              <EquityLogo ticker={STOCK.symbol} className="size-10" />
-              <div className="min-w-0 flex-1">
-                <p className="text-xl leading-tight font-medium text-text-primary">
-                  {STOCK.symbol}
-                </p>
-                <p className="text-sm text-text-tertiary">NVIDIA Corporation · NASDAQ</p>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close"
-                className="flex size-9 items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-text-primary/[0.06] hover:text-text-primary"
-              >
-                <X className="size-5" strokeWidth={1.75} />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <span className="inline-flex items-center gap-3">
-                <span className="font-display text-4xl font-medium tracking-[-0.02em] text-text-primary tabular-nums md:text-5xl">
-                  {STOCK.price}
-                </span>
-                <Tag
-                  size="sm"
-                  color={STOCK.change > 0 ? "green" : STOCK.change < 0 ? "red" : "gray"}
-                >
-                  {STOCK.changeLabel}
-                </Tag>
-              </span>
-              <div className="text-sm">
-                <RangeTabs ranges={STOCK_RANGES} value={range} onValueChange={setRange} />
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-surface-tertiary px-3 pt-4 pb-2 md:px-5">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={range}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: EASE }}
-                >
-                  <MiniChart chart={STOCK.charts[range]} height={height} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {STOCK_STATS.map((s) => (
-                <div
-                  key={s.label}
-                  className="flex min-w-0 flex-col-reverse gap-2 rounded-lg bg-surface-tertiary p-4"
-                >
-                  <span className="truncate text-lg leading-6 font-medium tracking-[-0.02em] text-text-primary">
-                    {s.value}
-                  </span>
-                  <span className="truncate text-xs leading-4 text-text-tertiary">
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {STOCK_RANGES.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRange(r)}
-                  aria-pressed={r === range}
-                  className={cn(
-                    "flex flex-col gap-2 rounded-xl bg-surface-tertiary p-3 text-left transition-[background-color,box-shadow] duration-200 hover:bg-surface-tertiary-hovered",
-                    r === range && "ring-2 ring-border-selected",
-                  )}
-                >
-                  <span className="text-xs font-medium text-text-tertiary">{r}</span>
-                  <div className="max-md:[&_text]:hidden">
-                    <MiniChart chart={STOCK.charts[r]} height={72} />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
-    </div>,
-    document.body,
-  );
-}
-
-/** The widget card; clicking it morphs into the full-page view. */
-export function ExpandableStockCard() {
-  const [open, setOpen] = useState(false);
-  const layoutId = `stock-${useId()}`;
   return (
-    <>
-      <motion.div
-        layoutId={layoutId}
-        role="button"
-        tabIndex={0}
-        aria-label={`Expand ${STOCK.symbol} chart`}
-        onClick={() => setOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setOpen(true);
-          }
-        }}
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
-        transition={{ layout: { duration: 0.55, ease: EASE } }}
-        className={cn(
-          "w-full max-w-[400px] cursor-zoom-in rounded-xl text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none",
-          open && "invisible",
-        )}
-      >
-        <StockCard />
-      </motion.div>
-      <AnimatePresence>
-        {open ? (
-          <StockExpanded layoutId={layoutId} onClose={() => setOpen(false)} />
-        ) : null}
-      </AnimatePresence>
-    </>
+    <section
+      aria-label={`${STOCK.symbol} charts`}
+      className="flex w-full flex-col gap-5 rounded-2xl bg-surface-secondary p-4 text-text-primary ring-[2.5px] ring-border-secondary md:p-6"
+    >
+      <div className="flex items-center gap-3">
+        <EquityLogo ticker={STOCK.symbol} className="size-10" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xl leading-tight font-medium text-text-primary">
+            {STOCK.symbol}
+          </p>
+          <p className="text-sm text-text-tertiary">NVIDIA Corporation · NASDAQ</p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <span className="inline-flex items-center gap-3">
+          <span className="font-display text-4xl font-medium tracking-[-0.02em] text-text-primary tabular-nums md:text-5xl">
+            {STOCK.price}
+          </span>
+          <Tag
+            size="sm"
+            color={STOCK.change > 0 ? "green" : STOCK.change < 0 ? "red" : "gray"}
+          >
+            {STOCK.changeLabel}
+          </Tag>
+        </span>
+        <div className="text-sm">
+          <RangeTabs ranges={STOCK_RANGES} value={range} onValueChange={setRange} />
+        </div>
+      </div>
+
+      <div className="rounded-xl bg-surface-tertiary px-3 pt-4 pb-2 md:px-5">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={range}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE }}
+          >
+            <MiniChart chart={STOCK.charts[range]} height={height} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {STOCK_STATS.map((s) => (
+          <div
+            key={s.label}
+            className="flex min-w-0 flex-col-reverse gap-2 rounded-lg bg-surface-tertiary p-4"
+          >
+            <span className="truncate text-lg leading-6 font-medium tracking-[-0.02em] text-text-primary">
+              {s.value}
+            </span>
+            <span className="truncate text-xs leading-4 text-text-tertiary">
+              {s.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {STOCK_RANGES.map((r) => (
+          <button
+            key={r}
+            type="button"
+            onClick={() => setRange(r)}
+            aria-pressed={r === range}
+            className={cn(
+              "flex flex-col gap-2 rounded-xl bg-surface-tertiary p-3 text-left transition-[background-color,box-shadow] duration-200 hover:bg-surface-tertiary-hovered",
+              r === range && "ring-2 ring-border-selected",
+            )}
+          >
+            <span className="text-xs font-medium text-text-tertiary">{r}</span>
+            <div className="[&_text]:hidden">
+              <MiniChart chart={STOCK.charts[r]} height={72} />
+            </div>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -462,7 +385,7 @@ const WIDGET_WRAP = "w-full max-w-[400px] text-text-primary";
 const CARDS = {
   watch: (props) => <WatchCard {...props} />,
   post: (props) => <PostCard {...props} />,
-  stock: () => <ExpandableStockCard />,
+  stock: () => <StockChartCard />,
   options: () => (
     <div className={WIDGET_WRAP}>
       <OptionsFlowCard />
