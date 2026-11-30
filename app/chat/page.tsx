@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ChatApp } from "../components/chat/chat-app";
+import { AuthDialog } from "../components/chat/auth-dialog";
 
 export const metadata: Metadata = {
-  title: "Tome | Chat",
+  title: "Tome | Sign in",
 };
 
-export default function ChatPage() {
-  return <ChatApp />;
+export default function AuthPage() {
+  return <AuthDialog />;
 }

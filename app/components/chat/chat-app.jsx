@@ -135,7 +135,7 @@ export function ChatApp() {
   };
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden bg-surface-background">
+    <div className="relative flex h-dvh w-full overflow-hidden bg-surface-background">
       <AnimatePresence>
         {sidebarOpen && (
           <motion.button

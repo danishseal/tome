@@ -28,7 +28,7 @@ export function Header() {
             </Link>
             <nav className="sp-nav" aria-label="Main">
               {navLinks.map((l) => (
-                <a key={l.href} href={l.href}>
+                <a key={l.href} href={l.href} onClick={(e) => e.preventDefault()}>
                   {l.label}
                 </a>
               ))}
@@ -61,7 +61,7 @@ export function Header() {
         <nav className="sp-menu__nav" aria-label="Mobile">
           <div className="sp-menu__box">
             {navLinks.map((l) => (
-              <a key={l.href} href={l.href} tabIndex={open ? 0 : -1}>
+              <a key={l.href} href={l.href} tabIndex={open ? 0 : -1} onClick={(e) => e.preventDefault()}>
                 {l.label}
               </a>
             ))}
