@@ -4,15 +4,10 @@ import { CookieBanner } from "./components/spark/CookieBanner";
 import { Header } from "./components/spark/Header";
 import { Hero } from "./components/spark/Hero";
 import { MirrorFrame } from "./components/spark/mirror-frame";
+import { WeftFrame } from "./components/spark/weft-frame";
 import {
-  AiSection,
-  BenefitsSection,
-  FeaturesSection,
   Footer,
   FooterCta,
-  LovedSection,
-  TestimonialMarquee,
-  ToolkitSection,
 } from "./components/spark/sections";
 import "./components/spark/base.css";
 import "./components/spark/spark.css";
@@ -34,14 +29,10 @@ export default function LandingPage() {
       <Header />
       <main id="page">
         <Hero />
-        <ToolkitSection />
-        <AiSection />
-        <FeaturesSection />
-        <BenefitsSection />
-        <LovedSection />
-        <TestimonialMarquee />
       </main>
       <MirrorFrame />
+      <WeftFrame part="graph" />
+      <WeftFrame part="demo" />
       <FooterCta />
       <Footer />
       <CookieBanner />

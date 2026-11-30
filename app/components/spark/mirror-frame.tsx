@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
  */
 const HIDE_NAV = `
   body > header, [data-site-chrome] { display: none !important; }
-  html, body { overflow: hidden !important; }
+  html, body { overscroll-behavior: auto !important; }
 `;
 
 export function MirrorFrame() {
@@ -42,6 +42,15 @@ export function MirrorFrame() {
             if (section) section.style.display = "none";
           }
         });
+        // The mission section and footer close the page; the Weft sections
+        // render after this frame in their place.
+        const heading = [...doc.querySelectorAll("h1,h2,h3")].find((h) =>
+          h.textContent?.includes("Making the job market"),
+        );
+        const mission = heading?.closest("section") as HTMLElement | null;
+        if (mission) mission.style.display = "none";
+        const footer = doc.querySelector("body footer") as HTMLElement | null;
+        if (footer) footer.style.display = "none";
       };
       const measure = () => {
         prune();
@@ -49,33 +58,6 @@ export function MirrorFrame() {
       };
       measure();
 
-      // The frame can't scroll, so hand vertical scrolling to the main page.
-      if (!(doc as Document & { __tomiScroll?: boolean }).__tomiScroll) {
-        (doc as Document & { __tomiScroll?: boolean }).__tomiScroll = true;
-        doc.addEventListener(
-          "wheel",
-          (e) => {
-            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-            e.preventDefault();
-            const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-            window.scrollBy(0, e.deltaY * unit);
-          },
-          { passive: false },
-        );
-        let lastY: number | null = null;
-        doc.addEventListener("touchstart", (e) => { lastY = e.touches[0].clientY; }, { passive: true });
-        doc.addEventListener(
-          "touchmove",
-          (e) => {
-            if (lastY === null) return;
-            const y = e.touches[0].clientY;
-            window.scrollBy(0, lastY - y);
-            lastY = y;
-          },
-          { passive: true },
-        );
-        doc.addEventListener("touchend", () => { lastY = null; }, { passive: true });
-      }
       observer?.disconnect();
       observer = new ResizeObserver(measure);
       observer.observe(doc.body);
@@ -85,7 +67,7 @@ export function MirrorFrame() {
       mutations.observe(doc.body, { childList: true, subtree: true });
     };
 
-    attach();
+    if (frame.contentDocument?.readyState === "complete" && frame.contentWindow?.location.pathname.startsWith("/mirror")) attach();
     frame.addEventListener("load", attach);
     return () => {
       frame.removeEventListener("load", attach);
@@ -99,7 +81,6 @@ export function MirrorFrame() {
       ref={ref}
       title="Jack & Jill"
       src="/mirror/index.html"
-      scrolling="no"
       style={{ height }}
       className="block w-full border-0"
     />

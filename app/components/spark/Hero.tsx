@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SIGN_UP_URL } from "./home-content";
 import { SparkButton } from "./SparkButton";
-import { HeroDemo } from "./HeroDemo";
 
 const BAR_PATHS = [
   "M53.6025 114.234C54.7801 113.17 56.5983 113.205 57.7334 114.34L64.0156 120.622C64.578 121.185 64.8935 121.948 64.8936 122.743C64.8936 123.539 64.578 124.302 64.0156 124.864L31.709 157.171C31.1464 157.733 30.3834 158.05 29.5879 158.05C28.7923 158.05 28.0294 157.733 27.4668 157.171L21.1846 150.889C20.0133 149.717 20.0133 147.818 21.1846 146.646L53.4912 114.34L53.6025 114.234Z",
@@ -105,15 +104,6 @@ export function Hero() {
       </div>
 
       <div className="sp-hero__content">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="sp-hero__icon"
-          data-intro="icon"
-          src="/spark/app-icon.webp"
-          alt=""
-          width={62}
-          height={60}
-        />
         <h1 className="sp-h1 sp-hero__title" data-intro="heading">
           Extend what <br />
           Squarespace <br />
@@ -131,9 +121,6 @@ export function Hero() {
         <p className="sp-hero__trial" data-intro="trial">
           <span>Full access for 14 days. No credit card.</span>
         </p>
-        <div className="sp-hero__video">
-          <HeroDemo />
-        </div>
       </div>
     </section>
   );

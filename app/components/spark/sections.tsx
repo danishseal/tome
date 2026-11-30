@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import {
-  badges,
   benefits,
   features,
   footerColumns,
@@ -160,7 +159,6 @@ export function FooterCta() {
     <section className="sp-cta">
       <img className="sp-cta__bg" src="/spark/dots.webp" alt="" loading="lazy" />
       <div className="sp-cta__content">
-        <img className="sp-cta__icon" src="/spark/app-icon.webp" alt="" width={72} height={70} loading="lazy" />
         <RevealHeading as="h1" className="sp-h1 sp-cta__title">
           Make Squarespace yours.
         </RevealHeading>
@@ -224,14 +222,6 @@ export function Footer() {
                   ))}
                 </ul>
               </details>
-            ))}
-          </div>
-          <p className="sp-footer__label">Spark Plugin is committed to Positive Impact</p>
-          <div className="sp-badges">
-            {badges.map((b) => (
-              <span key={b.src} style={{ width: b.width }}>
-                <img src={b.src} alt={b.alt} loading="lazy" />
-              </span>
             ))}
           </div>
         </div>

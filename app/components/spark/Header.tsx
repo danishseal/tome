@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { navLinks, SIGN_UP_URL } from "./home-content";
+import { navLinks } from "./home-content";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -45,7 +45,7 @@ export function Header() {
             </button>
           </div>
           <div className="sp-nav-cta" data-intro="header-cta">
-            <a href={SIGN_UP_URL}>Try it for free</a>
+            <Link href="/chat">Try chat</Link>
           </div>
         </div>
       </header>
@@ -66,9 +66,9 @@ export function Header() {
               </a>
             ))}
           </div>
-          <a className="sp-menu__cta" href={SIGN_UP_URL} tabIndex={open ? 0 : -1}>
-            Try it for free
-          </a>
+          <Link className="sp-menu__cta" href="/chat" tabIndex={open ? 0 : -1}>
+            Try chat
+          </Link>
         </nav>
       </div>
     </>
